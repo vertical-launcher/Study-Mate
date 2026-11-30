@@ -1,0 +1,827 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#20382e">
+<title>StudyMate</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#20382e;
+ color:#fff8e9;
+ min-height:100vh;
+ background-size:cover;
+ background-position:center;
+ background-attachment:fixed;
+}
+
+.overlay{
+ min-height:100vh;
+ background:rgba(12,25,19,.38);
+ padding-bottom:85px;
+}
+
+header{padding:22px 18px 12px}
+header h1{margin:0;font-size:29px}
+header p{font-size:10px;letter-spacing:3px;color:#dfc99f}
+#plan{float:right;color:#e8c98e;font-size:11px}
+
+main{padding:10px 8px}
+
+.panel{
+ background:rgba(30,52,41,.55);
+ border:1px solid rgba(113,128,107,.65);
+ border-radius:16px;
+ padding:14px;
+ margin:0 auto 14px;
+ width:92%;
+}
+
+h2{font-size:23px;margin:4px 0 10px}
+h3{color:#e8c98e}
+p{line-height:1.5}
+
+button{
+ border:0;
+ border-radius:12px;
+ padding:12px 15px;
+ background:#dfc18b;
+ color:#25362c;
+ font-weight:bold;
+ cursor:pointer;
+ margin:4px 2px;
+}
+
+button.secondary{background:#405c4b;color:white}
+button.danger{background:#9c5147;color:white}
+
+input,textarea,select{
+ width:100%;
+ padding:12px;
+ margin:6px 0;
+ border-radius:10px;
+ border:1px solid #a5aa92;
+ background:#f8f3e8;
+ color:#24352b;
+}
+
+input[type=radio],input[type=checkbox]{width:auto}
+label{display:block;margin:8px 0}
+.hidden{display:none!important}
+
+.tabs{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ display:flex;
+ justify-content:space-around;
+ background:#172820;
+ padding:9px 2px;
+ border-top:1px solid #657567;
+ z-index:10;
+}
+
+.tabs button{
+ background:transparent;
+ color:#fff8e9;
+ padding:8px 3px;
+ font-size:10px;
+ flex:1;
+ margin:0;
+}
+
+.tabs button.active{color:#e8c98e}
+.tabs span{display:block;font-size:20px;margin-bottom:4px}
+
+.timer{
+ text-align:center;
+ font-size:58px;
+ font-weight:bold;
+ margin:22px 0;
+ color:#f2d7a2;
+}
+
+.small{font-size:12px;color:#d0d1c3}
+
+.task{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ border-bottom:1px solid #617263;
+ padding:9px 0;
+}
+
+.task input{width:auto}
+.task span{flex:1}
+.done{text-decoration:line-through;opacity:.55}
+
+.option{display:block;padding:8px}
+
+#quizImages img{
+ width:75px;
+ height:75px;
+ object-fit:cover;
+ border-radius:9px;
+ margin:4px;
+}
+
+#message{
+ position:fixed;
+ inset:0;
+ background:#000b;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ z-index:30;
+ padding:20px;
+}
+
+#message .panel{max-width:350px;text-align:center}
+
+#audioPlayer{display:block}
+</style>
+</head>
+
+<body>
+<div class="overlay">
+
+<header>
+ <div id="plan">FREE PLAN</div>
+ <h1>StudyMate 🌿</h1>
+ <p>MAKE ROOM TO FOCUS</p>
+</header>
+
+<main>
+
+<section id="timer" class="page">
+
+ <div class="panel">
+  <h2>Find your focus</h2>
+  <p class="small">A little progress, one session at a time.</p>
+
+  <button onclick="setMode('pomo')">Pomodoro</button>
+  <button class="secondary" onclick="setMode('normal')">Normal</button>
+
+  <div id="timerDisplay" class="timer">25:00</div>
+
+  <p id="timerLabel" style="text-align:center;color:#e8c98e">
+   Study session
+  </p>
+
+  <div id="pomoSettings">
+   <label>Study time (minutes)
+    <input id="studyTime" type="number" value="25" min="1" max="180">
+   </label>
+
+   <label>Break time (minutes)
+    <input id="breakTime" type="number" value="5" min="1" max="60">
+   </label>
+  </div>
+
+  <button onclick="startTimer()">Start</button>
+  <button class="secondary" onclick="pauseTimer()">Pause</button>
+  <button class="secondary" onclick="resetTimer()">Reset</button>
+ </div>
+
+ <div class="panel">
+  <h3>Study reminder</h3>
+  <p class="small">A reminder appears every 15 minutes while using the app.</p>
+  <p id="adCountdown">Next reminder: 15:00</p>
+ </div>
+
+</section>
+
+<section id="quiz" class="page hidden">
+
+ <div class="panel">
+  <h2>Chapter Quiz 📚</h2>
+  <p class="small">Choose pictures of your chapter.</p>
+
+  <input type="file" accept="image/*" multiple onchange="uploadChapter(event)">
+  <div id="quizImages"></div>
+
+  <p class="small">
+   Add your questions below. Automatic AI question generation needs an AI service.
+  </p>
+ </div>
+
+ <div class="panel">
+  <h3>Create a question</h3>
+
+  <input id="question" placeholder="Write your question">
+
+  <div id="options">
+   <input class="answerOption" placeholder="Option A">
+   <input class="answerOption" placeholder="Option B">
+   <input class="answerOption" placeholder="Option C">
+   <input class="answerOption" placeholder="Option D">
+  </div>
+
+  <label>Correct answer</label>
+
+  <select id="correct">
+   <option value="0">Option A</option>
+   <option value="1">Option B</option>
+   <option value="2">Option C</option>
+   <option value="3">Option D</option>
+  </select>
+
+  <button onclick="addQuestion()">Add question</button>
+ </div>
+
+ <div class="panel">
+  <h3>Your quiz</h3>
+  <p id="questionCount">0 questions added</p>
+  <div id="questionList"></div>
+  <button onclick="startQuiz()">Start quiz</button>
+ </div>
+
+ <div id="quizArea" class="panel hidden">
+  <h3 id="quizProgress"></h3>
+  <div id="quizClock" class="small">00:00</div>
+  <h3 id="activeQuestion"></h3>
+  <div id="quizChoices"></div>
+  <button onclick="nextQuestion()">Next</button>
+ </div>
+
+ <div id="quizResult" class="panel hidden"></div>
+
+</section>
+
+<section id="tasks" class="page hidden">
+
+ <div class="panel">
+  <h2>My Task List ✓</h2>
+  <p class="small">One task at a time.</p>
+
+  <input id="taskInput" placeholder="Write a new task">
+  <button onclick="addTask()">Add task</button>
+  <div id="taskList"></div>
+ </div>
+
+</section>
+
+<section id="music" class="page hidden">
+
+ <div class="panel">
+  <h2>Lo-fi Corner 🎵</h2>
+  <p class="small">Your peaceful study playlist.</p>
+
+  <h3>StudyMate Playlist</h3>
+  <div id="musicList"></div>
+
+  <div style="text-align:center;margin-top:18px">
+   <p id="nowPlaying" class="small">Choose a song to begin</p>
+
+   <button class="secondary" onclick="previousMusic()">⏮ Previous</button>
+   <button onclick="toggleMusic()" id="playButton">▶ Play</button>
+   <button class="secondary" onclick="nextMusic()">Next ⏭</button>
+  </div>
+
+  <audio id="audioPlayer" controls style="width:100%;margin-top:15px"></audio>
+ </div>
+
+ <div class="panel">
+  <h3>Your Own Music 🎧</h3>
+  <p class="small">Choose audio files from your phone.</p>
+  <input type="file" accept="audio/*" multiple onchange="addMusic(event)">
+  <div id="uploadedMusic"></div>
+ </div>
+
+</section>
+
+<section id="background" class="page hidden">
+
+ <div class="panel">
+  <h2>Choose your atmosphere 🌸</h2>
+  <p class="small">Choose your favourite study background.</p>
+
+  <button onclick="chooseBackground('images/scene1.jpeg')">Scene 1 – Tram</button>
+  <button onclick="chooseBackground('images/scene2.jpeg')">Scene 2</button>
+  <button onclick="chooseBackground('images/scene3.jpeg')">Scene 3</button>
+  <button onclick="chooseBackground('images/scene4.jpeg')">Scene 4</button>
+  <button onclick="chooseBackground('images/scene5.jpeg')">Scene 5</button>
+
+  <h3>Upload your own background</h3>
+  <input type="file" accept="image/*" onchange="customBackground(event)">
+ </div>
+
+</section>
+
+<section id="premium" class="page hidden">
+
+ <div class="panel">
+  <h2>StudyMate Premium ⭐</h2>
+
+  <p>Support StudyMate and enjoy an ad-free experience.</p>
+
+  <h3>Monthly</h3>
+  <h2>₹30 / month</h2>
+  <button onclick="subscribeInfo()">Choose monthly</button>
+
+  <h3>Yearly</h3>
+  <h2>₹360 / year</h2>
+  <button onclick="subscribeInfo()">Choose yearly</button>
+
+  <p class="small">
+   Demo screen only. Real subscriptions require Google Play Billing.
+  </p>
+ </div>
+
+</section>
+
+</main>
+
+<nav class="tabs">
+ <button class="active" onclick="showPage('timer',this)">
+  <span>⏱️</span>Timer
+ </button>
+ <button onclick="showPage('quiz',this)">
+  <span>📝</span>Quiz
+ </button>
+ <button onclick="showPage('tasks',this)">
+  <span>☑️</span>Tasks
+ </button>
+ <button onclick="showPage('music',this)">
+  <span>🎵</span>Music
+ </button>
+ <button onclick="showPage('background',this)">
+  <span>🌄</span>Background
+ </button>
+ <button onclick="showPage('premium',this)">
+  <span>⭐</span>Premium
+ </button>
+</nav>
+
+</div>
+
+<div id="message">
+ <div class="panel">
+  <h2 id="messageTitle">Time for a break!</h2>
+  <p id="messageText">
+   You have studied for a long time, now have some break!
+  </p>
+  <button onclick="closeMessage()">Continue</button>
+ </div>
+</div>
+
+<script>
+
+// NAVIGATION
+function showPage(id,button){
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.add("hidden");
+ });
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll(".tabs button").forEach(b=>{
+  b.classList.remove("active");
+ });
+ button.classList.add("active");
+}
+
+// TIMER
+let mode="pomo";
+let running=false;
+let breakPhase=false;
+let seconds=1500;
+let timerInterval=null;
+let normalSeconds=0;
+let reminderSeconds=900;
+
+function displayTime(s){
+ return String(Math.floor(s/60)).padStart(2,"0")+":"+
+ String(s%60).padStart(2,"0");
+}
+
+function updateTimer(){
+ document.getElementById("timerDisplay").textContent=
+ displayTime(mode==="normal"?normalSeconds:seconds);
+}
+
+function getStudyTime(){
+ return Math.min(180,Math.max(1,
+ Number(document.getElementById("studyTime").value)||25));
+}
+
+function getBreakTime(){
+ return Math.min(60,Math.max(1,
+ Number(document.getElementById("breakTime").value)||5));
+}
+
+document.getElementById("studyTime").addEventListener("input",()=>{
+ if(mode==="pomo" && !breakPhase){
+  seconds=getStudyTime()*60;
+  updateTimer();
+ }
+});
+
+document.getElementById("breakTime").addEventListener("input",()=>{
+ if(mode==="pomo" && breakPhase){
+  seconds=getBreakTime()*60;
+  updateTimer();
+ }
+});
+
+function setMode(m){
+ pauseTimer();
+ mode=m;
+ breakPhase=false;
+ document.getElementById("pomoSettings").classList.toggle("hidden",m!=="pomo");
+ seconds=getStudyTime()*60;
+ normalSeconds=0;
+ document.getElementById("timerLabel").textContent=
+ m==="normal"?"Normal focus timer":"Study session";
+ updateTimer();
+}
+
+function startTimer(){
+ if(running)return;
+ running=true;
+
+ timerInterval=setInterval(()=>{
+  if(mode==="normal"){
+   normalSeconds++;
+  }
+  else if(seconds>0){
+   seconds--;
+  }
+  else if(!breakPhase){
+   running=false;
+   clearInterval(timerInterval);
+   document.getElementById("messageTitle").textContent="Time for a break 🌿";
+   document.getElementById("messageText").textContent=
+   "You have studied for a long time, now have some break!";
+   document.getElementById("message").style.display="flex";
+   return;
+  }
+  else{
+   running=false;
+   clearInterval(timerInterval);
+   document.getElementById("messageTitle").textContent="Break finished!";
+   document.getElementById("messageText").textContent=
+   "Ready for another study session?";
+   document.getElementById("message").style.display="flex";
+   return;
+  }
+  updateTimer();
+ },1000);
+}
+
+function pauseTimer(){
+ running=false;
+ clearInterval(timerInterval);
+}
+
+function resetTimer(){
+ pauseTimer();
+ breakPhase=false;
+ normalSeconds=0;
+ seconds=getStudyTime()*60;
+ updateTimer();
+ document.getElementById("timerLabel").textContent="Study session";
+}
+
+function closeMessage(){
+ document.getElementById("message").style.display="none";
+
+ if(mode==="pomo"){
+  if(!breakPhase){
+   breakPhase=true;
+   seconds=getBreakTime()*60;
+   document.getElementById("timerLabel").textContent="Break time";
+  }
+  else{
+   breakPhase=false;
+   seconds=getStudyTime()*60;
+   document.getElementById("timerLabel").textContent="Study session";
+  }
+  updateTimer();
+  startTimer();
+ }
+}
+
+// TASK LIST
+function addTask(){
+ let input=document.getElementById("taskInput");
+ if(!input.value.trim())return;
+
+ let row=document.createElement("div");
+ row.className="task";
+
+ let check=document.createElement("input");
+ check.type="checkbox";
+
+ let span=document.createElement("span");
+ span.textContent=input.value.trim();
+
+ check.onchange=()=>{
+  span.classList.toggle("done",check.checked);
+ };
+
+ let del=document.createElement("button");
+ del.textContent="✕";
+ del.className="danger";
+ del.onclick=()=>row.remove();
+
+ row.append(check,span,del);
+ document.getElementById("taskList").append(row);
+ input.value="";
+}
+
+// QUIZ
+let questions=[];
+let current=0;
+let score=0;
+let quizStart=0;
+let quizClock=null;
+
+function uploadChapter(e){
+ let box=document.getElementById("quizImages");
+ box.innerHTML="";
+ [...e.target.files].forEach(file=>{
+  let img=document.createElement("img");
+  img.src=URL.createObjectURL(file);
+  box.append(img);
+ });
+}
+
+function addQuestion(){
+ let q=document.getElementById("question").value.trim();
+ let opts=[...document.querySelectorAll(".answerOption")]
+ .map(x=>x.value.trim());
+
+ if(!q||opts.some(x=>!x)){
+  alert("Fill in the question and all four options.");
+  return;
+ }
+
+ questions.push({
+  q:q,
+  opts:opts,
+  correct:Number(document.getElementById("correct").value)
+ });
+
+ document.getElementById("question").value="";
+ document.querySelectorAll(".answerOption").forEach(x=>{
+  x.value="";
+ });
+ updateQuestions();
+}
+
+function updateQuestions(){
+ document.getElementById("questionCount").textContent=
+ questions.length+" questions added";
+
+ let list=document.getElementById("questionList");
+ list.innerHTML="";
+
+ questions.forEach((q,i)=>{
+  let p=document.createElement("p");
+  p.textContent=(i+1)+". "+q.q;
+  list.append(p);
+ });
+}
+
+function startQuiz(){
+ if(!questions.length){
+  alert("Add at least one question first.");
+  return;
+ }
+
+ current=0;
+ score=0;
+ quizStart=Date.now();
+
+ document.getElementById("quizResult").classList.add("hidden");
+ document.getElementById("quizArea").classList.remove("hidden");
+ clearInterval(quizClock);
+
+ quizClock=setInterval(()=>{
+  let t=Math.floor((Date.now()-quizStart)/1000);
+  document.getElementById("quizClock").textContent=displayTime(t);
+ },1000);
+
+ showQuestion();
+}
+
+function showQuestion(){
+ let q=questions[current];
+
+ document.getElementById("quizProgress").textContent=
+ "Question "+(current+1)+" / "+questions.length;
+ document.getElementById("activeQuestion").textContent=q.q;
+
+ let box=document.getElementById("quizChoices");
+ box.innerHTML="";
+
+ q.opts.forEach((o,i)=>{
+  let label=document.createElement("label");
+  label.className="option";
+
+  let radio=document.createElement("input");
+  radio.type="radio";
+  radio.name="answer";
+  radio.value=i;
+
+  label.append(
+   radio,
+   document.createTextNode(" "+String.fromCharCode(65+i)+". "+o)
+  );
+  box.append(label);
+ });
+}
+
+function nextQuestion(){
+ let selected=document.querySelector('input[name="answer"]:checked');
+
+ if(!selected){
+  alert("Choose an answer first.");
+  return;
+ }
+
+ if(Number(selected.value)===questions[current].correct){
+  score++;
+ }
+
+ current++;
+
+ if(current<questions.length){
+  showQuestion();
+  return;
+ }
+
+ clearInterval(quizClock);
+ let percent=Math.round(score/questions.length*100);
+ let elapsed=Math.floor((Date.now()-quizStart)/1000);
+
+ document.getElementById("quizArea").classList.add("hidden");
+
+ let result=document.getElementById("quizResult");
+ result.classList.remove("hidden");
+
+ result.innerHTML=
+ "<h2>Quiz complete! 🎉</h2>"+
+ "<h1>"+percent+"%</h1>"+
+ "<h3>Score: "+score+"/"+questions.length+" ("+percent+"%)</h3>"+
+ "<p>Time: "+displayTime(elapsed)+"</p>"+
+ "<button onclick='startQuiz()'>Try again</button>";
+}
+
+// MUSIC PLAYER
+const builtInMusic=[
+ {name:"Sleepy Cat 🐱",src:"musics/mixkit-sleepy-cat-135.mp3"},
+ {name:"Classical 🎹",src:"musics/mixkit-classical-3-710.mp3"},
+ {name:"Silent Descent 🌙",src:"musics/mixkit-silent-descent-614.mp3"},
+ {name:"Classical Vibes ✨",src:"musics/mixkit-classical-vibes-2-682.mp3"}
+];
+
+let musicPlaylist=[...builtInMusic];
+let currentMusic=-1;
+
+function renderMusicList(){
+ const list=document.getElementById("musicList");
+ if(!list)return;
+ list.innerHTML="";
+
+ musicPlaylist.forEach((song,index)=>{
+  const button=document.createElement("button");
+  button.className="secondary";
+  button.style.display="block";
+  button.style.width="100%";
+  button.style.margin="8px 0";
+  button.textContent=(index===currentMusic?"🎵 ":"▶ ")+song.name;
+  button.onclick=()=>playMusic(index);
+  list.appendChild(button);
+ });
+}
+
+function playMusic(index){
+ if(index<0||index>=musicPlaylist.length)return;
+
+ const player=document.getElementById("audioPlayer");
+ const song=musicPlaylist[index];
+ currentMusic=index;
+ player.src=song.src;
+ player.load();
+
+ document.getElementById("nowPlaying").textContent=
+ "Now playing: "+song.name;
+
+ renderMusicList();
+
+ player.play().then(()=>{
+  document.getElementById("playButton").textContent="⏸ Pause";
+ }).catch(()=>{
+  document.getElementById("playButton").textContent="▶ Play";
+  alert("Song play nahi hua. File location check karo: "+song.name);
+ });
+}
+
+function toggleMusic(){
+ const player=document.getElementById("audioPlayer");
+
+ if(currentMusic===-1){
+  playMusic(0);
+  return;
+ }
+
+ if(player.paused){
+  player.play().then(()=>{
+   document.getElementById("playButton").textContent="⏸ Pause";
+  }).catch(()=>{
+   alert("Music play nahi ho raha.");
+  });
+ }
+ else{
+  player.pause();
+  document.getElementById("playButton").textContent="▶ Play";
+ }
+}
+
+function nextMusic(){
+ if(musicPlaylist.length){
+  playMusic((currentMusic+1)%musicPlaylist.length);
+ }
+}
+
+function previousMusic(){
+ if(musicPlaylist.length){
+  playMusic((currentMusic-1+musicPlaylist.length)%musicPlaylist.length);
+ }
+}
+
+function addMusic(e){
+ const files=[...e.target.files];
+
+ files.forEach(file=>{
+  const url=URL.createObjectURL(file);
+  musicPlaylist.push({name:file.name,src:url});
+ });
+
+ renderMusicList();
+ e.target.value="";
+}
+
+document.getElementById("audioPlayer").addEventListener("ended",nextMusic);
+
+// BACKGROUND
+function chooseBackground(imagePath){
+ document.body.style.backgroundImage="url('"+imagePath+"')";
+ document.body.style.backgroundSize="cover";
+ document.body.style.backgroundPosition="center";
+ document.body.style.backgroundAttachment="fixed";
+ document.body.style.backgroundRepeat="no-repeat";
+}
+
+function customBackground(e){
+ let file=e.target.files[0];
+ if(!file)return;
+
+ document.body.style.backgroundImage=
+ "url('"+URL.createObjectURL(file)+"')";
+ document.body.style.backgroundSize="cover";
+ document.body.style.backgroundPosition="center";
+ document.body.style.backgroundAttachment="fixed";
+}
+
+// PREMIUM
+function subscribeInfo(){
+ alert("This is a preview. Real subscriptions will be activated through Google Play Billing.");
+}
+
+// STUDY REMINDER
+function updateReminder(){
+ reminderSeconds--;
+
+ if(reminderSeconds<=0){
+  reminderSeconds=900;
+
+  document.getElementById("messageTitle").textContent=
+  "StudyMate reminder";
+
+  document.getElementById("messageText").textContent=
+  "You've been using StudyMate for 15 minutes. Take a moment to pause!";
+
+  document.getElementById("message").style.display="flex";
+ }
+
+ document.getElementById("adCountdown").textContent=
+ "Next reminder: "+displayTime(reminderSeconds);
+}
+
+// INITIAL SETUP
+renderMusicList();
+updateTimer();
+updateReminder();
+setInterval(updateReminder,1000);
+
+</script>
+</body>
+</html>
